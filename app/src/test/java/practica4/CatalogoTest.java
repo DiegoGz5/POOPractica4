@@ -1,0 +1,110 @@
+package practica4;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.BeforeEach;
+import static org.junit.jupiter.api.Assertions.*;
+
+public class CatalogoTest {
+    private Catalogo catalogo;
+    private Pelicula pelicula1;
+    private Pelicula pelicula2;
+    
+    @BeforeEach
+    public void setUp() {
+        catalogo = new Catalogo();
+        pelicula1 = new Pelicula("El Señor de los Anillos", "Peter Jackson", 2001, "Fantasía", 178);
+        pelicula2 = new Pelicula("Forrest Gump", "Robert Zemeckis", 1994, "Drama", 142);
+    }
+    
+    @Test
+    public void testAgregarPelicula() {
+        assertEquals(0, catalogo.getNumeroPeliculas());
+        catalogo.agregarPelicula(pelicula1);
+        assertEquals(1, catalogo.getNumeroPeliculas());
+        catalogo.agregarPelicula(pelicula2);
+        assertEquals(2, catalogo.getNumeroPeliculas());
+    }
+    
+    @Test
+    public void testGetPeliculas() {
+        catalogo.agregarPelicula(pelicula1);
+        catalogo.agregarPelicula(pelicula2);
+        
+        String listaPeliculas = catalogo.getPeliculas();
+        assertTrue(listaPeliculas.contains("El Señor de los Anillos"));
+        assertTrue(listaPeliculas.contains("Forrest Gump"));
+        assertTrue(listaPeliculas.contains("2001"));
+        assertTrue(listaPeliculas.contains("1994"));
+    }
+    
+    @Test
+    public void testBuscarPeliculaPorTituloExistente() {
+        catalogo.agregarPelicula(pelicula1);
+        catalogo.agregarPelicula(pelicula2);
+        
+        String resultado = catalogo.buscarPeliculaPorTitulo("Forrest Gump");
+        assertTrue(resultado.contains("Forrest Gump"));
+        assertTrue(resultado.contains("1994"));
+    }
+    
+    @Test
+    public void testBuscarPeliculaPorTituloNoExistente() {
+        catalogo.agregarPelicula(pelicula1);
+        
+        String resultado = catalogo.buscarPeliculaPorTitulo("Titanic");
+        assertEquals("No se encontró la película con título: Titanic", resultado);
+    }
+    
+    @Test
+    public void testBuscarPeliculaPorTituloCaseInsensitive() {
+        catalogo.agregarPelicula(pelicula1);
+        
+        String resultado = catalogo.buscarPeliculaPorTitulo("el señor de los anillos");
+        assertTrue(resultado.contains("El Señor de los Anillos"));
+    }
+    
+    @Test
+    public void testCatalogoVacio() {
+        String resultado = catalogo.getPeliculas();
+        assertEquals("El catálogo está vacío", resultado);
+    }
+
+    // Edge cases adicionales
+
+    @Test
+    public void testBuscarEnCatalogoVacio() {
+        String resultado = catalogo.buscarPeliculaPorTitulo("Cualquier Titulo");
+        assertEquals("No se encontró la película con título: Cualquier Titulo", resultado);
+    }
+
+    @Test
+    public void testAgregarPeliculaTituloVacio() {
+        Pelicula peliculaVacia = new Pelicula("", "Director X", 2000, "Drama", 120);
+        catalogo.agregarPelicula(peliculaVacia);
+
+        String resultado = catalogo.buscarPeliculaPorTitulo("");
+        assertTrue(resultado.contains("Director X"));
+    }
+
+    @Test
+    public void testDuracionLimite() {
+        Pelicula duracionCero = new Pelicula("Corto", "Director A", 2020, "Experimental", 0);
+        Pelicula duracionMuyLarga = new Pelicula("Maratón", "Director B", 2021, "Drama", 600);
+
+        catalogo.agregarPelicula(duracionCero);
+        catalogo.agregarPelicula(duracionMuyLarga);
+
+        String peliculasInfo = catalogo.getPeliculas();
+        assertTrue(peliculasInfo.contains("0 min"));
+        assertTrue(peliculasInfo.contains("600 min"));
+    }
+
+    @Test
+    public void testBuscarCaseInsensitiveEspeciales() {
+        Pelicula pelicula = new Pelicula("Amélie", "Jean-Pierre", 2001, "Romance", 122);
+        catalogo.agregarPelicula(pelicula);
+
+        String resultado = catalogo.buscarPeliculaPorTitulo("amÉlie");
+        assertTrue(resultado.contains("Amélie"));
+    }
+}
